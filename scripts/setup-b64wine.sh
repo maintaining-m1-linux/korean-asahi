@@ -271,16 +271,15 @@ EOF
     else
         cat >> "$HOME/.box64rc" <<'EOF'
 
-# KakaoTalk PC 26.8.1.5315 (Themida-protected, 32-bit, run through b64wine).
-# The ARM64 dynarec computes a wrong value for `pop dword [ebp+0x4ec8]`
-# (8f 85 c8 4e 00 00) at 0x11291abe in Vox3.dll's .themida section
-# (Vox3 loads at its fixed base 0x10000000; BOX64_DYNAREC_TEST shows the
-# store differing from the interpreter), after which "Vox3.dll failed to
-# initialize" with c0000005. Keeping that one 4K page in the interpreter is
-# enough; the rest stays on the dynarec (~30 s to the login window).
-# Re-check the page after a KakaoTalk update changes Vox3.dll.
+# KakaoTalk PC 26.10.0.5364 (Themida-protected, 32-bit, run through b64wine).
+# BOX64_DYNAREC_TEST finds the first bad POP Ed at 0x112c407d in Vox3.dll,
+# but bypassing only its page still exits before creating the login window.
+# Keep the whole Vox3 image in the interpreter; everything else uses dynarec.
+# Re-check the image end after a KakaoTalk update changes Vox3.dll.
+# Disable DynaCache too: loading its saved cache crashes box64 in mmap.
 [KakaoTalk.exe]
-BOX64_NODYNAREC=0x11291000-0x11292000
+BOX64_NODYNAREC=0x10000000-0x119c5000
+BOX64_DYNACACHE=0
 EOF
     fi
 }

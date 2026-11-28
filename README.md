@@ -58,13 +58,14 @@ From a terminal: `b64wine program.exe` (alias), `~/.local/bin/hoffice hwp doc.hw
 ### Notes
 
 **KakaoTalk / box64**
-- box64's ARM64 dynarec executes `pop dword [ebp+0x4ec8]` (`8f 85 c8 4e 00 00`,
-  `0x11291abe`) inside `Vox3.dll` (Themida) with a different result than the
-  interpreter, and KakaoTalk dies with `"Vox3.dll" failed to initialize`
-  (confirmed with `BOX64_DYNAREC_TEST`). `~/.box64rc` runs only that 4K page in
-  the interpreter (~30 s to the login window). A KakaoTalk update that changes
-  Vox3.dll may move the address. box64 upstream does not accept AI-written PRs,
-  so report it as an issue if you want it fixed there.
+- In KakaoTalk 26.10.0.5364, `BOX64_DYNAREC_TEST` finds the first bad `POP Ed`
+  at `0x112c407d` inside `Vox3.dll` (Themida), but bypassing only that page
+  still exits before the login window. `~/.box64rc` therefore runs the whole
+  Vox3 image (`0x10000000-0x119c5000`) in the interpreter while everything else
+  stays on the dynarec. A KakaoTalk update that changes Vox3.dll may change its
+  image end. DynaCache is disabled too because loading it crashes box64 in mmap.
+  box64 upstream does not accept AI-written PRs, so report it as an issue if you
+  want the underlying JIT bug fixed there.
 - The x86_64 DLLs in the system `/usr/share/wine/mono` (arm64 Wine package) are
   ARM64EC hybrids and crash under box64, so this Wine keeps the official x86
   wine-mono in its own `share/wine`.
@@ -154,12 +155,13 @@ scripts/setup-hoffice.sh
 ### 알아둘 점
 
 **카카오톡 / box64**
-- `Vox3.dll`(Themida) 안의 `pop dword [ebp+0x4ec8]`(`8f 85 c8 4e 00 00`,
-  `0x11291abe`)를 box64 ARM64 dynarec가 인터프리터와 다른 값으로 실행해
-  `"Vox3.dll" failed to initialize`로 죽는다(`BOX64_DYNAREC_TEST`로 확인).
-  `~/.box64rc`에서 그 4K 페이지만 인터프리터로 돌려 우회한다(로그인 창까지 ~30초).
-  카카오톡 업데이트로 Vox3.dll이 바뀌면 주소를 다시 찾아야 할 수 있다.
-  box64 upstream은 AI 작성 PR을 받지 않으므로 고치려면 이슈로 보고할 것.
+- 카카오톡 26.10.0.5364에서는 `BOX64_DYNAREC_TEST`로 `Vox3.dll`(Themida)의
+  첫 잘못된 `POP Ed`를 `0x112c407d`에서 확인할 수 있다. 하지만 그 페이지만
+  인터프리터로 돌려도 로그인 창이 뜨기 전에 종료된다. `~/.box64rc`는 Vox3 이미지 전체
+  (`0x10000000-0x119c5000`)를 인터프리터로 돌리고 나머지는 dynarec를 사용한다.
+  업데이트로 Vox3.dll이 바뀌면 이미지 끝을 다시 확인해야 한다. DynaCache는
+  mmap 크래시가 나므로 끈다. box64 upstream은 AI 작성 PR을 받지 않으므로
+  근본적인 JIT 수정은 이슈로 보고할 것.
 - 시스템 `/usr/share/wine/mono`(arm64 Wine 패키지)의 x86_64 DLL은 ARM64EC
   하이브리드라 box64에서 크래시 → 이 Wine은 공식 x86 wine-mono를 자기
   `share/wine`에 둔다.
