@@ -43,7 +43,7 @@ From a terminal: `b64wine program.exe` (alias), `~/.local/bin/hoffice hwp doc.hw
 
 | Location | Contents |
 |---|---|
-| `~/.local/opt/box64/bin/box64` | box64 `ac9b13a`, built with `-DM1=ON` (system `/usr/bin/box64` untouched) |
+| `~/.local/opt/box64/bin/box64` | box64 `76a690cf`, built with `-DM1=ON` (system `/usr/bin/box64` untouched) |
 | `~/.local/opt/wine-box64` | Wine `df15af3` x86_64 + WoW64 (i386), official x86 wine-mono/gecko |
 | `~/.local/opt/llvm-mingw` | PE cross compilers (build only) |
 | `~/builds/` | Wine source, native tools, build tree, amd64 libglvnd sysroot |
@@ -58,12 +58,12 @@ From a terminal: `b64wine program.exe` (alias), `~/.local/bin/hoffice hwp doc.hw
 ### Notes
 
 **KakaoTalk / box64**
-- In KakaoTalk 26.10.0.5364, `BOX64_DYNAREC_TEST` finds the first bad `POP Ed`
-  at `0x112c407d` inside `Vox3.dll` (Themida), but bypassing only that page
-  still exits before the login window. `~/.box64rc` therefore runs the whole
-  Vox3 image (`0x10000000-0x119c5000`) in the interpreter while everything else
-  stays on the dynarec. A KakaoTalk update that changes Vox3.dll may change its
-  image end. DynaCache is disabled too because loading it crashes box64 in mmap.
+- In KakaoTalk 26.10.0.5364, `BOX64_DYNAREC_TEST` finds a bad `POP Ed` at
+  `0x112c407d` inside `Vox3.dll` (Themida). With box64 `76a690cf`, running only
+  that 4K page (`0x112c4000-0x112c5000`) in the interpreter gets to the login
+  window in about 1-2 minutes; the older `ac9b13a` needed the whole Vox3 image and
+  took several minutes. A KakaoTalk update that changes Vox3.dll may move the
+  page. DynaCache is disabled too because loading it crashes box64 in mmap.
   box64 upstream does not accept AI-written PRs, so report it as an issue if you
   want the underlying JIT bug fixed there.
 - The x86_64 DLLs in the system `/usr/share/wine/mono` (arm64 Wine package) are
@@ -140,7 +140,7 @@ scripts/setup-hoffice.sh
 
 | 위치 | 내용 |
 |---|---|
-| `~/.local/opt/box64/bin/box64` | box64 `ac9b13a`, `-DM1=ON` 빌드 (시스템 `/usr/bin/box64`는 그대로) |
+| `~/.local/opt/box64/bin/box64` | box64 `76a690cf`, `-DM1=ON` 빌드 (시스템 `/usr/bin/box64`는 그대로) |
 | `~/.local/opt/wine-box64` | Wine `df15af3` x86_64 + WoW64(i386), 공식 x86 wine-mono/gecko |
 | `~/.local/opt/llvm-mingw` | PE 크로스 컴파일러 (빌드용) |
 | `~/builds/` | Wine 소스, 네이티브 tools, 빌드 디렉터리, amd64 libglvnd sysroot |
@@ -156,10 +156,10 @@ scripts/setup-hoffice.sh
 
 **카카오톡 / box64**
 - 카카오톡 26.10.0.5364에서는 `BOX64_DYNAREC_TEST`로 `Vox3.dll`(Themida)의
-  첫 잘못된 `POP Ed`를 `0x112c407d`에서 확인할 수 있다. 하지만 그 페이지만
-  인터프리터로 돌려도 로그인 창이 뜨기 전에 종료된다. `~/.box64rc`는 Vox3 이미지 전체
-  (`0x10000000-0x119c5000`)를 인터프리터로 돌리고 나머지는 dynarec를 사용한다.
-  업데이트로 Vox3.dll이 바뀌면 이미지 끝을 다시 확인해야 한다. DynaCache는
+  잘못된 `POP Ed`를 `0x112c407d`에서 확인할 수 있다. box64 `76a690cf`에서는
+  해당 4K 페이지(`0x112c4000-0x112c5000`)만 인터프리터로 돌려도 1~2분 만에
+  로그인 창이 뜬다. 이전 `ac9b13a`는 Vox3 이미지 전체를 돌려야 해서 몇 분 걸렸다.
+  업데이트로 Vox3.dll이 바뀌면 페이지 위치를 다시 확인해야 한다. DynaCache는
   mmap 크래시가 나므로 끈다. box64 upstream은 AI 작성 PR을 받지 않으므로
   근본적인 JIT 수정은 이슈로 보고할 것.
 - 시스템 `/usr/share/wine/mono`(arm64 Wine 패키지)의 x86_64 DLL은 ARM64EC

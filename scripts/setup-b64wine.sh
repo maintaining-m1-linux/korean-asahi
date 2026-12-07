@@ -36,7 +36,7 @@ WINE_MONO_VERSION=11.3.0            # must match dlls/mscoree WINE_MONO_VERSION
 WINE_GECKO_VERSION=2.47.4           # must match dlls/appwiz.cpl GECKO_VERSION
 BOX64_SRC="${BOX64_SRC:-$HOME/box64-src}"
 BOX64_REPO=https://github.com/ptitSeb/box64.git
-BOX64_COMMIT=ac9b13a
+BOX64_COMMIT=76a690cf
 KAKAO_URL=https://app-pc.kakaocdn.net/talk/win32/KakaoTalk_Setup.exe
 
 WINE_SRC="$BUILDS/wine-$WINE_COMMIT"
@@ -272,13 +272,12 @@ EOF
         cat >> "$HOME/.box64rc" <<'EOF'
 
 # KakaoTalk PC 26.10.0.5364 (Themida-protected, 32-bit, run through b64wine).
-# BOX64_DYNAREC_TEST finds the first bad POP Ed at 0x112c407d in Vox3.dll,
-# but bypassing only its page still exits before creating the login window.
-# Keep the whole Vox3 image in the interpreter; everything else uses dynarec.
-# Re-check the image end after a KakaoTalk update changes Vox3.dll.
+# With box64 76a690cf, keep only the page containing the bad POP Ed at
+# 0x112c407d in the interpreter; everything else uses dynarec.
+# Re-check the page after a KakaoTalk update changes Vox3.dll.
 # Disable DynaCache too: loading its saved cache crashes box64 in mmap.
 [KakaoTalk.exe]
-BOX64_NODYNAREC=0x10000000-0x119c5000
+BOX64_NODYNAREC=0x112c4000-0x112c5000
 BOX64_DYNACACHE=0
 EOF
     fi
